@@ -1,50 +1,80 @@
-# Pascomtrol — Projeto-fonte reconstruído
+# Pascomtrol — projeto-fonte
 
-Este pacote contém uma implementação-fonte em Python do servidor local, compatível com o protocolo HTTP + Server-Sent Events (SSE) usado pelas páginas incluídas.
+Servidor local em Python para controlar tarjas, momentos da celebração e textos exibidos na tela do OBS por meio de HTTP + Server-Sent Events (SSE).
 
-## Atenção: relação com o servidor V2 original
+## Relação com o servidor V2 original
 
-O executável original `PascomServer.exe` foi preservado em `referencia/` apenas para permitir retorno à versão que já foi testada. O código-fonte original que gerou aquele EXE não estava disponível nos arquivos recebidos. Portanto, `server.py` é uma **reconstrução compatível**, não uma extração nem uma cópia comprovada do código original V2. Não substitua o EXE original em uso antes de testar esta reconstrução.
+O executável `referencia/PascomServer-V2-original.exe` foi preservado para comparação e retorno à versão já testada. O código `server.py` é uma **reconstrução compatível**, não uma extração nem uma cópia comprovada do código-fonte original V2.
+
+Não substitua o executável V2 em uso antes de testar esta versão em uma máquina separada ou em horário sem transmissão.
 
 ## Estrutura
 
-- `server.py` — servidor HTTP multithread com endpoint de comandos e distribuição SSE.
-- `web/controle.html` — painel web com comandos para o servidor.
-- `web/tela.html` — saída do OBS, consumindo `/events`.
+- `server.py` — servidor HTTP multithread, API de comandos, estado visual e distribuição SSE.
+- `web/controle.html` — painel de controle.
+- `web/tela.html` — tela transparente do OBS.
+- `web/controle_Animacoes.html` e `web/tela_Animacoes.html` — versões alternativas com animações, mantidas como referência; não são as páginas padrão.
 - `config/config.json` — nome, host e porta.
-- `requirements.txt` — dependência de empacotamento; o servidor em si usa apenas Python padrão.
-- `executar.bat` — executa diretamente pelo Python.
-- `build.bat` — instala PyInstaller e compila um EXE independente.
-- `LIBERAR-FIREWALL.bat` — cria regra TCP 8787 para rede privada (executar como administrador).
-- `referencia/PascomServer-V2-original.exe` — executável anterior para rollback/teste comparativo.
+- `requirements.txt` — PyInstaller, necessário somente para gerar o executável.
+- `executar.bat` — execução pelo Python.
+- `build.bat` — compilação do EXE.
+- `LIBERAR-FIREWALL.bat` — regra TCP 8787 para rede privada.
+- `referencia/PascomServer-V2-original.exe` — executável anterior preservado.
+
+## Melhorias nesta revisão
+
+- O servidor mantém em memória a última cor litúrgica, a tarja ativa, a leitura ativa e as configurações de animação recebidas.
+- Quando o OBS abre ou reconecta ao fluxo SSE, o servidor reapresenta o estado visual atual automaticamente.
+- Foi criado o endpoint `GET /api/state` para consultar o estado atual.
+- O endpoint de saúde `GET /api/health` informa também quantas telas estão conectadas.
+- O servidor trata erros de configuração de porta e falhas ao ocupar a porta com mensagens mais claras.
+- O caminho dos arquivos web é validado para impedir acesso a arquivos fora da pasta `web`.
+
+**Limitação importante:** o estado fica somente na memória do processo. Se o servidor for encerrado ou o computador reiniciar, as tarjas ativas e o estado visual serão limpos. O progresso do roteiro de momentos ainda permanece no navegador que o controla; sincronização persistente do roteiro entre vários controles é uma etapa futura.
 
 ## Executar em modo de desenvolvimento
 
 1. Instale Python 3.11 ou 3.12 no Windows.
-2. Extraia esta pasta para um local fixo.
+2. Extraia o projeto para uma pasta fixa.
 3. Execute `executar.bat`.
-4. Abra `http://localhost:8787` no computador do OBS.
-5. No OBS, use uma Fonte de Navegador com `http://localhost:8787/tela.html`.
-6. Em outro dispositivo da mesma rede, use o endereço IP local mostrado no terminal, por exemplo `http://192.168.x.x:8787`.
+4. No computador do OBS, abra `http://localhost:8787`.
+5. No OBS, adicione uma Fonte de Navegador com `http://localhost:8787/tela.html`.
+6. Em outro dispositivo da mesma rede, abra o endereço IP local mostrado no terminal, por exemplo `http://192.168.x.x:8787`.
 
 ## Gerar o executável
 
-Execute `build.bat`. O PyInstaller produzirá `release/PascomServer.exe`, junto com as pastas `web` e `config`. Para manter as páginas editáveis, altere os arquivos em `web/`; não é necessário recompilar o servidor para mudanças HTML/CSS/JS.
+Execute `build.bat). O PyInstaller produzirá `release/PascomServer.exe`, junto com as pastas `web` e `config`. Mantenha essas pastas ao lado do executável. Alterações em HTML, CSS e JavaScript não exigem recompilar o servidor.
 
-## Protocolo implementado
+## Protocolo
 
-- `GET /` e `GET /controle.html`: entrega o painel.
-- `GET /tela.html`: entrega a tela de OBS.
-- `GET /api/health`: informa disponibilidade do servidor.
-- `POST /api/command`: recebe um objeto JSON com campo `type` e publica o comando aos clientes SSE.
-- `GET /events`: fluxo `text/event-stream`; cada mensagem é enviada como `data: {JSON}\n\n`.
+- `GET /` e `GET /controle.html`: painel.
+- `GET /tela.html`: tela OBS.
+- `GET /api/health`: disponibilidade e número de telas conectadas.
+- `GET /api/state`: estado visual atual em JSON.
+- `POST /api/command`: recebe comandos JSON com campo `type`.
+- `GET /events`: fluxo SSE com eventos em tempo real e replay do estado atual na conexão.
 
-Comandos são encaminhados sem transformação, incluindo `SHOW_LOWER_THIRD`, `HIDE_LOWER_THIRD`, `SHOW_READING`, `HIDE_READING`, `SET_COLOR` e `SET_ANIMATION_SETTINGS`.
+Comandos conhecidos: `SHOW_LOWER_THIRD`, `HIDE_LOWER_THIRD`, `SHOW_READING`, `HIDE_READING`, `SET_COLOR` e `SET_ANIMATION_SETTINGS`. Comandos são encaminhados sem transformação para manter compatibilidade com as páginas.
 
-## Segurança e limitações
+## Roteiro de testes antes de usar ao vivo
 
-Este servidor foi pensado para uso em rede local privada confiável. Ele não implementa autenticação, TLS, controle de acesso por usuário ou suporte a exposição direta na internet. Não encaminhe a porta 8787 para a internet. A descoberta automática de `pascom.local` não foi implementada nesta reconstrução; use o IP local.
+1. Inicie o servidor e abra o painel no computador.
+2. Abra `/tela.html` no OBS e confirme que a conexão SSE funciona.
+3. Exiba e oculte uma tarja personalizada.
+4. Exiba uma leitura, avance e volte os blocos, depois oculte.
+5. Com uma tarja ativa, feche e reabra a Fonte de Navegador do OBS. A tarja ativa deve reaparecer.
+6. Repita a reconexão com uma leitura ativa.
+7. Abra `/api/health` e `/api/state` para conferir os dados retornados.
+8. Teste também em celular/tablet na mesma rede.
+9. Só depois gere o EXE e repita os testes com o pacote compilado.
 
-## Testes realizados ao montar o pacote
+## Segurança
 
-O arquivo `server.py` foi validado sintaticamente com Python. Antes de usar numa transmissão real, teste o painel, a conexão SSE e todos os comandos no OBS, preferencialmente mantendo o executável original disponível para retorno imediato.
+O servidor foi pensado para uma rede local privada confiável. Não implementa autenticação, TLS ou permissões por usuário. Não encaminhe a porta 8787 para a internet e não utilize redes Wi-Fi públicas ou compartilhadas para operar o painel. O firewall deve liberar a porta somente no perfil de rede privada.
+
+## Próximas etapas recomendadas
+
+- Persistir o roteiro dos momentos no servidor para sincronizar vários controles.
+- Implementar descoberta automática do servidor na rede.
+- Adicionar autenticação simples para impedir comandos de dispositivos não autorizados.
+- Consolidar as versões com animações após validar a reconexão e o replay do estado.
