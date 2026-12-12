@@ -9,7 +9,7 @@ if errorlevel 1 (
 )
 py -m pip install --upgrade pip
 py -m pip install -r requirements.txt
-py -m PyInstaller --noconfirm --clean --onefile --console --name PascomServer --add-data "web;web" --add-data "config;config" server.py
+py -m PyInstaller --noconfirm --clean --onefile --console --name PascomServer --add-data "web;web" --add-data "config;config" --collect-all zeroconf server.py
 if errorlevel 1 (
   echo Falha ao compilar. Veja as mensagens acima.
   pause

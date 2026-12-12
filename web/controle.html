@@ -583,6 +583,77 @@
     setInterval(checkServer, 5000);
     checkServer();
 
+    let momentsSyncSource = null;
+    let momentsSaveQueue = Promise.resolve();
+    let applyingRemoteMoments = false;
+
+    function applyMomentsState(state) {
+      if (!state || !Array.isArray(state.completed_indices)) return;
+      applyingRemoteMoments = true;
+      const active = Number.isInteger(state.active_index) ? state.active_index : -1;
+      activeMomentIndex = active >= 0 && active < MOMENTS.length ? active : -1;
+      completedMoments.clear();
+      state.completed_indices.forEach(index => {
+        if (Number.isInteger(index) && index >= 0 && index < MOMENTS.length && index !== activeMomentIndex) completedMoments.add(index);
+      });
+      if (activeMomentIndex >= 0) {
+        const moment = MOMENTS[activeMomentIndex];
+        document.getElementById('ltTitle').value = moment.title;
+        document.getElementById('ltSubtitle').value = moment.subtitle;
+        document.getElementById('airBadge').textContent = 'No ar: ' + moment.title;
+      } else {
+        document.getElementById('airBadge').textContent = 'No ar: Nenhum';
+      }
+      updateAllMomentButtons();
+      applyingRemoteMoments = false;
+    }
+
+    async function loadMomentsState() {
+      try {
+        const response = await fetch('/api/moments', {cache: 'no-store'});
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        applyMomentsState(await response.json());
+      } catch (error) {
+        console.warn('Não foi possível recuperar o roteiro do servidor.', error);
+      }
+    }
+
+    function persistMomentsState() {
+      if (applyingRemoteMoments) return;
+      const activeMoment = activeMomentIndex >= 0 ? MOMENTS[activeMomentIndex] : null;
+      const payload = {
+        active_index: activeMomentIndex,
+        completed_indices: Array.from(completedMoments).sort((a, b) => a - b),
+        active_title: activeMoment ? activeMoment.title : '',
+        active_subtitle: activeMoment ? activeMoment.subtitle : ''
+      };
+      momentsSaveQueue = momentsSaveQueue.then(async () => {
+        const response = await fetch('/api/moments', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+      }).catch(error => {
+        console.error('Falha ao sincronizar o roteiro dos momentos.', error);
+        setConnection(false);
+      });
+    }
+
+    function connectMomentsSync() {
+      if (momentsSyncSource) momentsSyncSource.close();
+      momentsSyncSource = new EventSource('/events');
+      momentsSyncSource.onmessage = event => {
+        try {
+          const message = JSON.parse(event.data);
+          if (message.type === 'MOMENTS_STATE') applyMomentsState(message);
+        } catch (error) {
+          console.warn('Evento de sincronização inválido.', error);
+        }
+      };
+      momentsSyncSource.onerror = () => console.warn('Sincronização do roteiro reconectando...');
+    }
+
     const MOMENTS = [
       { title: 'Canto de Entrada', subtitle: 'Paróquia São João Batista' },
       { title: 'Ritos Iniciais', subtitle: 'Acolhida e Saudação' },
@@ -748,6 +819,7 @@
       document.getElementById('ltSubtitle').value = moment.subtitle;
 
       activeMomentIndex = index;
+      persistMomentsState();
 
       updateAllMomentButtons();
 
@@ -778,6 +850,7 @@
 
       completedMoments.add(index);
       activeMomentIndex = -1;
+      persistMomentsState();
 
       document.getElementById('airBadge').textContent = 'No ar: Nenhum';
 
@@ -798,6 +871,7 @@
 
       activeMomentIndex = -1;
       completedMoments.clear();
+      persistMomentsState();
 
       document.getElementById('airBadge').textContent = 'No ar: Nenhum';
 
@@ -1023,6 +1097,8 @@
       }
       if (savedMode) document.getElementById('displayMode').value = savedMode;
       updateAllMomentButtons();
+      loadMomentsState();
+      connectMomentsSync();
 
       // Atualiza automaticamente as referências litúrgicas do dia.
       loadDailyLiturgy();
