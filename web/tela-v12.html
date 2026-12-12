@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <title>Pascomtrol — Tela OBS V12 TESTE</title>
+  <style>
+    :root {
+      --bar-color: #2e7d32;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: transparent;
+      font-family: Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    /* LOWER THIRD — V8: entrada e saída litúrgicas, lentas e suaves */
+    .lower-third {
+      position: absolute;
+      left: 80px;
+      bottom: 85px;
+      display: flex;
+      align-items: stretch;
+      max-width: 1100px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .lower-third.visible {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* Durante a saída, o elemento pai permanece visível.
+       Apenas os componentes internos são animados. */
+    .lower-third.leaving {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* 1 — faixa litúrgica: crescimento vertical lento */
+    .lt-stripe {
+      width: 12px;
+      background: var(--bar-color);
+      border-radius: 4px 0 0 4px;
+      transform-origin: bottom center;
+      opacity: 0;
+    }
+
+    .lower-third.visible:not(.leaving) .lt-stripe {
+      animation: stripeReveal 1.35s cubic-bezier(.22,.61,.36,1) forwards;
+    }
+
+    /* 2 — painel: abertura muito discreta */
+    .lt-content {
+      background: rgba(15, 20, 28, 0.90);
+      color: #ffffff;
+      padding: 16px 28px;
+      border-radius: 0 10px 10px 0;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: scaleX(0.96);
+      transform-origin: left center;
+    }
+
+    .lower-third.visible:not(.leaving) .lt-content {
+      animation: panelReveal 1.45s 0.16s cubic-bezier(.22,.61,.36,1) forwards;
+    }
+
+    /* 3 — título: fade + pequeno deslocamento */
+    .lt-title {
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: 0.3px;
+      opacity: 0;
+      filter: blur(3px);
+      transform: translateY(5px);
+    }
+
+    .lower-third.visible:not(.leaving) .lt-title {
+      animation: titleReveal 1.15s 0.48s cubic-bezier(.22,.61,.36,1) forwards;
+    }
+
+    /* 4 — subtítulo: entra por último */
+    .lt-subtitle {
+      margin-top: 5px;
+      font-size: 20px;
+      font-weight: 400;
+      color: #e2e8f0;
+      opacity: 0;
+      filter: blur(2px);
+      transform: translateY(4px);
+    }
+
+    .lower-third.visible:not(.leaving) .lt-subtitle {
+      animation: subtitleReveal 1.10s 0.68s cubic-bezier(.22,.61,.36,1) forwards;
+    }
+
+    /* Saída — inverso da entrada, sem conflito com as animações de entrada.
+       O pai permanece visível; somente os quatro elementos fazem a saída. */
+    .lower-third.leaving .lt-subtitle {
+      animation: subtitleHide 1.10s ease-in forwards;
+    }
+
+    .lower-third.leaving .lt-title {
+      animation: titleHide 1.15s 0.08s ease-in forwards;
+    }
+
+    .lower-third.leaving .lt-content {
+      animation: panelHide 1.45s 0.20s cubic-bezier(.22,.61,.36,1) forwards;
+    }
+
+    .lower-third.leaving .lt-stripe {
+      animation: stripeHide 1.35s 0.34s cubic-bezier(.22,.61,.36,1) forwards;
+    }
+
+    @keyframes stripeReveal {
+      from { opacity: 0; transform: scaleY(0); }
+      to   { opacity: 1; transform: scaleY(1); }
+    }
+
+    @keyframes panelReveal {
+      from { opacity: 0; transform: scaleX(0.96); }
+      to   { opacity: 1; transform: scaleX(1); }
+    }
+
+    @keyframes titleReveal {
+      from { opacity: 0; filter: blur(3px); transform: translateY(5px); }
+      to   { opacity: 1; filter: blur(0); transform: translateY(0); }
+    }
+
+    @keyframes subtitleReveal {
+      from { opacity: 0; filter: blur(2px); transform: translateY(4px); }
+      to   { opacity: 1; filter: blur(0); transform: translateY(0); }
+    }
+
+    @keyframes stripeHide {
+      from { opacity: 1; transform: scaleY(1); }
+      to   { opacity: 0; transform: scaleY(0); }
+    }
+
+    @keyframes panelHide {
+      from { opacity: 1; transform: scaleX(1); }
+      to   { opacity: 0; transform: scaleX(0.96); }
+    }
+
+    @keyframes titleHide {
+      from { opacity: 1; filter: blur(0); transform: translateY(0); }
+      to   { opacity: 0; filter: blur(3px); transform: translateY(5px); }
+    }
+
+    @keyframes subtitleHide {
+      from { opacity: 1; filter: blur(0); transform: translateY(0); }
+      to   { opacity: 0; filter: blur(2px); transform: translateY(4px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lower-third,
+      .lt-stripe,
+      .lt-content,
+      .lt-title,
+      .lt-subtitle {
+        animation: none !important;
+        filter: none !important;
+        transition: none !important;
+      }
+
+      .lower-third.visible {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .lower-third.visible .lt-stripe,
+      .lower-third.visible .lt-content,
+      .lower-third.visible .lt-title,
+      .lower-third.visible:not(.leaving) .lt-subtitle {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* CARTÃO DE LEITURA / ORAÇÃO */
+    .reading-card {
+      position: absolute;
+      left: 160px;
+      right: 160px;
+      bottom: 85px;
+      background: rgba(12, 16, 23, 0.92);
+      border-top: 6px solid var(--bar-color);
+      border-radius: 14px;
+      padding: 26px 36px;
+      color: #ffffff;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+    }
+
+    .reading-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* MODO LEGENDA / CANTO */
+    .reading-card.mode-subtitle {
+      left: 180px;
+      right: 180px;
+      bottom: 60px;
+      padding: 18px 30px;
+      text-align: center;
+    }
+
+    .reading-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
+    .reading-text {
+      font-size: 32px;
+      line-height: 1.42;
+      white-space: pre-line;
+      font-weight: 500;
+    }
+
+    .reading-card.mode-subtitle .reading-text {
+      font-size: 30px;
+      line-height: 1.32;
+    }
+  </style>
+</head>
+<body>
+  <div id="lowerThird" class="lower-third">
+    <div class="lt-stripe"></div>
+    <div class="lt-content">
+      <div id="ltTitleOut" class="lt-title"></div>
+      <div id="ltSubtitleOut" class="lt-subtitle"></div>
+    </div>
+  </div>
+
+  <div id="readingCard" class="reading-card">
+    <div class="reading-header">
+      <span id="readingLabelOut"></span>
+      <span id="readingPageOut"></span>
+    </div>
+    <div id="readingTextOut" class="reading-text"></div>
+  </div>
+
+  <script>
+    const COLORS = {
+      verde: '#2e7d32',
+      branco: '#d4af37',
+      roxo: '#7b1fa2',
+      vermelho: '#c62828'
+    };
+
+    let eventSource = null;
+
+    function connectToServer() {
+      if (eventSource) eventSource.close();
+      eventSource = new EventSource('/events');
+      eventSource.onopen = () => {
+        console.log('Pascom: conectado ao servidor.');
+      };
+      eventSource.onerror = () => {
+        console.warn('Pascom: conexão com o servidor perdida. Tentando novamente...');
+      };
+      eventSource.onmessage = (event) => {
+        try {
+          handleMessage(JSON.parse(event.data));
+        } catch (e) {
+          console.error('Pascom: mensagem inválida', e);
+        }
+      };
+    }
+    const ltEl = document.getElementById('lowerThird');
+    const rcEl = document.getElementById('readingCard');
+
+    function applyColor(colorKey) {
+      const hex = COLORS[colorKey] || COLORS.verde;
+      document.documentElement.style.setProperty('--bar-color', hex);
+    }
+
+    function handleMessage(data) {
+      data = data || {};
+      if (data.color) applyColor(data.color);
+
+      if (data.type === 'SET_COLOR') {
+        applyColor(data.color);
+      }
+
+      if (data.type === 'SHOW_LOWER_THIRD') {
+        document.getElementById('ltTitleOut').textContent = data.title || '';
+
+        const subEl = document.getElementById('ltSubtitleOut');
+        subEl.textContent = data.subtitle || '';
+        subEl.style.display = data.subtitle ? 'block' : 'none';
+
+        // Cancela qualquer saída anterior enquanto a tarja ainda está escondida.
+        ltEl.classList.remove('hiding', 'visible');
+        [ltEl.querySelector('.lt-stripe'),
+         ltEl.querySelector('.lt-content'),
+         ltEl.querySelector('.lt-title'),
+         ltEl.querySelector('.lt-subtitle')].forEach(el => {
+          if (el) {
+            el.getAnimations().forEach(a => a.cancel());
+            el.style.removeProperty('opacity');
+            el.style.removeProperty('transform');
+            el.style.removeProperty('filter');
+          }
+        });
+
+        // Força uma nova execução das animações CSS de entrada.
+        void ltEl.offsetWidth;
+        ltEl.classList.add('visible');
+      }
+
+      if (data.type === 'HIDE_LOWER_THIRD') {
+        if (!ltEl.classList.contains('visible') || ltEl.classList.contains('hiding')) return;
+
+        // A saída é feita diretamente nos quatro elementos.
+        // NÃO chamamos cancel() no final: cancelar uma animação com fill:forwards
+        // faz o navegador voltar instantaneamente ao estilo original, causando
+        // exatamente a "piscada" que queremos evitar.
+        ltEl.classList.add('hiding');
+
+        const stripe = ltEl.querySelector('.lt-stripe');
+        const content = ltEl.querySelector('.lt-content');
+        const title = ltEl.querySelector('.lt-title');
+        const subtitle = ltEl.querySelector('.lt-subtitle');
+
+        const animations = [];
+
+        if (subtitle) {
+          animations.push(subtitle.animate(
+            [
+              { opacity: 1, filter: 'blur(0px)', transform: 'translateY(0px)' },
+              { opacity: 0, filter: 'blur(2px)', transform: 'translateY(4px)' }
+            ],
+            { duration: 1450, easing: 'ease-in', fill: 'forwards' }
+          ));
+        }
+
+        if (title) {
+          animations.push(title.animate(
+            [
+              { opacity: 1, filter: 'blur(0px)', transform: 'translateY(0px)' },
+              { opacity: 0, filter: 'blur(3px)', transform: 'translateY(5px)' }
+            ],
+            { duration: 1500, delay: 100, easing: 'ease-in', fill: 'forwards' }
+          ));
+        }
+
+        if (content) {
+          animations.push(content.animate(
+            [
+              { opacity: 1, transform: 'scaleX(1)' },
+              { opacity: 0, transform: 'scaleX(0.96)' }
+            ],
+            { duration: 1750, delay: 250, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'forwards' }
+          ));
+        }
+
+        if (stripe) {
+          animations.push(stripe.animate(
+            [
+              { opacity: 1, transform: 'scaleY(1)' },
+              { opacity: 0, transform: 'scaleY(0)' }
+            ],
+            { duration: 1650, delay: 400, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'forwards' }
+          ));
+        }
+
+        window.clearTimeout(window._pascomHideTimer);
+        window._pascomHideTimer = window.setTimeout(() => {
+          // As animações já estão no último frame (fill: forwards).
+          // Primeiro escondemos o pai; só depois limpamos as animações.
+          // Assim não existe nenhum frame visível entre o fim da animação
+          // e o desaparecimento da tarja.
+          ltEl.classList.remove('visible', 'hiding');
+
+          // Agora a tarja já está invisível. Podemos limpar as animações
+          // com segurança para preparar a próxima entrada.
+          animations.forEach(a => a.cancel());
+
+          [stripe, content, title, subtitle].forEach(el => {
+            if (el) {
+              el.style.removeProperty('opacity');
+              el.style.removeProperty('transform');
+              el.style.removeProperty('filter');
+            }
+          });
+        }, 2200);
+      }
+
+      if (data.type === 'SHOW_READING') {
+        document.getElementById('readingLabelOut').textContent = data.label || '';
+        document.getElementById('readingPageOut').textContent = data.page || '';
+        document.getElementById('readingTextOut').textContent = data.text || '';
+
+        rcEl.classList.remove('mode-subtitle');
+        if (data.mode === 'subtitle') {
+          rcEl.classList.add('mode-subtitle');
+        }
+        rcEl.classList.add('visible');
+      }
+
+      if (data.type === 'HIDE_READING') {
+        rcEl.classList.remove('visible');
+      }
+    }
+
+    connectToServer();
+  </script>
+</body>
+</html>

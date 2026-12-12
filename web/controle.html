@@ -445,58 +445,6 @@
       }
     }
 
-  
-    /* ===== CONFIGURAÇÕES DE ANIMAÇÃO ===== */
-    .settings-overlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.68);backdrop-filter:blur(3px)}
-    .settings-overlay.open{display:flex}
-    .settings-modal{width:min(920px,100%);max-height:92vh;overflow:auto;background:#151a21;border:1px solid #3a4657;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
-    .settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#151a21;z-index:2}
-    .settings-head h2{margin:0;font-size:18px}.settings-head small{color:var(--muted);display:block;margin-top:4px}
-    .settings-close{width:38px;height:38px;border-radius:9px;border:1px solid var(--border);background:var(--panel-2);color:#fff;cursor:pointer;font-size:20px}
-    .settings-body{padding:20px}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-    .settings-section{background:#1a1f26;border:1px solid var(--border);border-radius:11px;padding:15px}
-    .settings-section.full{grid-column:1/-1}.settings-section h3{margin:0 0 5px;font-size:14px}
-    .settings-section p{margin:0 0 13px;color:var(--muted);font-size:12px;line-height:1.45}
-    .animation-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-    .animation-option{padding:10px 11px;border:1px solid var(--border);border-radius:9px;background:var(--panel-2);color:#fff;text-align:left;cursor:pointer;font-weight:600;font-size:12px}
-    .animation-option:hover{background:#2d3746}.animation-option.selected{border-color:#43c96b;background:#17281d;box-shadow:0 0 0 1px rgba(67,201,107,.15)}
-    .animation-option span{display:block;color:var(--muted);font-weight:400;margin-top:3px;font-size:10px}
-    .duration-row{display:grid;grid-template-columns:1fr 110px;align-items:center;gap:12px;margin-top:12px}.duration-row label{margin:0}.duration-row input{width:110px}
-    .settings-preview{min-height:250px;position:relative;overflow:hidden;border-radius:10px;border:1px solid #303a49;background:linear-gradient(135deg,rgba(46,125,50,.12),transparent 45%),#0b0e12}
-    .preview-stage{position:absolute;inset:0;overflow:hidden}.preview-lower-third{position:absolute;left:34px;bottom:35px;display:flex;align-items:stretch;max-width:calc(100% - 68px);opacity:0;transform:translateY(28px)}
-    .preview-lower-third.visible{opacity:1;transform:translateY(0)}.preview-stripe{width:7px;background:var(--accent);border-radius:3px 0 0 3px}
-    .preview-content{background:rgba(15,20,28,.94);color:#fff;padding:10px 17px;border-radius:0 7px 7px 0;box-shadow:0 7px 18px rgba(0,0,0,.42)}
-    .preview-title{font-size:20px;font-weight:700;line-height:1.15}.preview-subtitle{margin-top:3px;font-size:12px;color:#e2e8f0}
-    .preview-note{position:absolute;top:10px;left:12px;right:12px;color:#657083;font-size:10px;text-align:center;letter-spacing:.4px;text-transform:uppercase}
-    .preview-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.settings-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px;border-top:1px solid var(--border);position:sticky;bottom:0;background:#151a21;z-index:2}
-    .settings-status{color:var(--muted);font-size:11px}
-    @media(max-width:700px){.settings-grid{grid-template-columns:1fr}.settings-section.full{grid-column:auto}.animation-choice{grid-template-columns:1fr}.settings-body{padding:14px}}
-
-    .preview-lower-third.anim-entry-slide-left{animation:previewEntrySlideLeft var(--entry-duration,.35s) ease-out forwards}
-    .preview-lower-third.anim-entry-slide-right{animation:previewEntrySlideRight var(--entry-duration,.35s) ease-out forwards}
-    .preview-lower-third.anim-entry-slide-up{animation:previewEntrySlideUp var(--entry-duration,.35s) ease-out forwards}
-    .preview-lower-third.anim-entry-fade{animation:previewEntryFade var(--entry-duration,.35s) ease-out forwards}
-    .preview-lower-third.anim-entry-zoom{animation:previewEntryZoom var(--entry-duration,.35s) ease-out forwards}
-    .preview-lower-third.anim-entry-reveal{animation:previewEntryReveal var(--entry-duration,.35s) ease-out forwards}
-    .preview-lower-third.anim-exit-slide-left{animation:previewExitSlideLeft var(--exit-duration,.6s) ease-in forwards}
-    .preview-lower-third.anim-exit-slide-right{animation:previewExitSlideRight var(--exit-duration,.6s) ease-in forwards}
-    .preview-lower-third.anim-exit-slide-down{animation:previewExitSlideDown var(--exit-duration,.6s) ease-in forwards}
-    .preview-lower-third.anim-exit-fade{animation:previewExitFade var(--exit-duration,.6s) ease-in forwards}
-    .preview-lower-third.anim-exit-zoom{animation:previewExitZoom var(--exit-duration,.6s) ease-in forwards}
-    .preview-lower-third.anim-exit-reveal{animation:previewExitReveal var(--exit-duration,.6s) ease-in forwards}
-    @keyframes previewEntrySlideLeft{from{opacity:0;transform:translateX(-120%)}to{opacity:1;transform:translateX(0)}}
-    @keyframes previewEntrySlideRight{from{opacity:0;transform:translateX(120%)}to{opacity:1;transform:translateX(0)}}
-    @keyframes previewEntrySlideUp{from{opacity:0;transform:translateY(80px)}to{opacity:1;transform:translateY(0)}}
-    @keyframes previewEntryFade{from{opacity:0;transform:translateY(0)}to{opacity:1;transform:translateY(0)}}
-    @keyframes previewEntryZoom{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}
-    @keyframes previewEntryReveal{from{opacity:0;transform:translateX(-45px) scaleX(.82)}to{opacity:1;transform:translateX(0) scaleX(1)}}
-    @keyframes previewExitSlideLeft{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-120%)}}
-    @keyframes previewExitSlideRight{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(120%)}}
-    @keyframes previewExitSlideDown{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(80px)}}
-    @keyframes previewExitFade{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(0)}}
-    @keyframes previewExitZoom{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.78)}}
-    @keyframes previewExitReveal{from{opacity:1;transform:translateX(0) scaleX(1)}to{opacity:0;transform:translateX(-45px) scaleX(.82)}}
-
   </style>
 </head>
 <body>
@@ -509,7 +457,6 @@
       <span class="badge" id="liturgyBadge">Cor Litúrgica: Verde</span>
       <span class="badge" id="connectionBadge">Servidor: verificando...</span>
       <span class="badge" id="airBadge">No ar: Nenhum</span>
-      <button class="secondary" type="button" onclick="openAnimationSettings()" title="Configurações de animação">⚙️ Configurações</button>
       <button class="danger" onclick="hideAll()">Ocultar Tudo</button>
     </div>
   </header>
@@ -610,74 +557,7 @@
     </div>
   </section>
 
-  
-  <div id="animationSettingsOverlay" class="settings-overlay" aria-hidden="true">
-    <div class="settings-modal" role="dialog" aria-modal="true">
-      <div class="settings-head"><div><h2>⚙️ Animações da Tarja</h2><small>Escolha como a tarja entra e sai no OBS.</small></div>
-        <button class="settings-close" type="button" onclick="closeAnimationSettings()">×</button></div>
-      <div class="settings-body"><div class="settings-grid">
-        <section class="settings-section"><h3>Entrada</h3><p>A animação usada quando a tarja aparece.</p>
-          <div id="entryAnimationChoices" class="animation-choice"></div>
-          <div class="duration-row"><label for="entryDuration">Duração da entrada</label><input id="entryDuration" type="number" min="0.1" max="5" step="0.05" value="0.35"></div>
-        </section>
-        <section class="settings-section"><h3>Saída</h3><p>A animação usada quando a tarja é retirada.</p>
-          <div id="exitAnimationChoices" class="animation-choice"></div>
-          <div class="duration-row"><label for="exitDuration">Duração da saída</label><input id="exitDuration" type="number" min="0.1" max="5" step="0.05" value="0.60"></div>
-        </section>
-        <section class="settings-section full"><h3>Pré-visualização real</h3><p>A prévia usa a mesma lógica de animação que será enviada para a tela do OBS.</p>
-          <div class="settings-preview"><div class="preview-note">Prévia da tarja</div><div class="preview-stage">
-            <div id="animationPreview" class="preview-lower-third"><div class="preview-stripe"></div><div class="preview-content"><div class="preview-title">Pe. João Silva</div><div class="preview-subtitle">Paróquia São João Batista</div></div></div>
-          </div></div>
-          <div class="preview-actions"><button class="primary" type="button" onclick="previewAnimation()">▶ Reproduzir animação</button><button class="secondary" type="button" onclick="previewEntryOnly()">Entrada</button><button class="secondary" type="button" onclick="previewExitOnly()">Saída</button></div>
-        </section>
-      </div></div>
-      <div class="settings-footer"><span id="animationSettingsStatus" class="settings-status">Configuração salva neste navegador.</span>
-        <div class="actions" style="margin-top:0"><button class="secondary" type="button" onclick="resetAnimationSettings()">Restaurar padrão</button><button class="primary" type="button" onclick="saveAnimationSettings()">✓ Aplicar e salvar</button></div>
-      </div>
-    </div>
-  </div>
-
   <script>
-
-    const ANIMATION_PRESETS = {
-      entry:[
-        {id:'slide-left',name:'Deslizar da esquerda',desc:'Entrada horizontal suave'},
-        {id:'slide-right',name:'Deslizar da direita',desc:'Entrada horizontal suave'},
-        {id:'slide-up',name:'Subir de baixo',desc:'Entrada vertical elegante'},
-        {id:'fade',name:'Fade',desc:'Aparecimento suave'},
-        {id:'zoom',name:'Zoom suave',desc:'Aproximação discreta'},
-        {id:'reveal',name:'Revelação',desc:'Expande a partir da lateral'}
-      ],
-      exit:[
-        {id:'slide-left',name:'Deslizar para esquerda',desc:'Saída horizontal suave'},
-        {id:'slide-right',name:'Deslizar para direita',desc:'Saída horizontal suave'},
-        {id:'slide-down',name:'Descer',desc:'Saída vertical elegante'},
-        {id:'fade',name:'Fade',desc:'Desaparecimento suave'},
-        {id:'zoom',name:'Zoom suave',desc:'Recuo discreto'},
-        {id:'reveal',name:'Recolher',desc:'Fecha pela lateral'}
-      ]
-    };
-    const DEFAULT_ANIMATION_SETTINGS={entry:'slide-left',exit:'fade',entryDuration:.35,exitDuration:.60};
-    let animationSettings=loadAnimationSettings();
-    function clampAnimationDuration(v,f){const n=Number(v);return Number.isFinite(n)?Math.min(5,Math.max(.1,n)):f}
-    function loadAnimationSettings(){try{const s=JSON.parse(localStorage.getItem('pascomtrol_animation_settings')||'null');return s?{entry:s.entry||'slide-left',exit:s.exit||'fade',entryDuration:clampAnimationDuration(s.entryDuration,.35),exitDuration:clampAnimationDuration(s.exitDuration,.60)}:{...DEFAULT_ANIMATION_SETTINGS}}catch(e){return {...DEFAULT_ANIMATION_SETTINGS}}}
-    function openAnimationSettings(){renderAnimationChoices();document.getElementById('entryDuration').value=animationSettings.entryDuration;document.getElementById('exitDuration').value=animationSettings.exitDuration;document.getElementById('animationSettingsOverlay').classList.add('open');setTimeout(previewAnimation,60)}
-    function closeAnimationSettings(){document.getElementById('animationSettingsOverlay').classList.remove('open')}
-    function renderAnimationChoices(){
-      document.getElementById('entryAnimationChoices').innerHTML=ANIMATION_PRESETS.entry.map(o=>`<button type="button" class="animation-option ${animationSettings.entry===o.id?'selected':''}" onclick="selectAnimation('entry','${o.id}')">${o.name}<span>${o.desc}</span></button>`).join('');
-      document.getElementById('exitAnimationChoices').innerHTML=ANIMATION_PRESETS.exit.map(o=>`<button type="button" class="animation-option ${animationSettings.exit===o.id?'selected':''}" onclick="selectAnimation('exit','${o.id}')">${o.name}<span>${o.desc}</span></button>`).join('');
-    }
-    function selectAnimation(type,id){animationSettings[type]=id;renderAnimationChoices();previewAnimation()}
-    function readAnimationForm(){animationSettings.entryDuration=clampAnimationDuration(document.getElementById('entryDuration').value,.35);animationSettings.exitDuration=clampAnimationDuration(document.getElementById('exitDuration').value,.60)}
-    function saveAnimationSettings(){readAnimationForm();localStorage.setItem('pascomtrol_animation_settings',JSON.stringify(animationSettings));sendCommand({type:'SET_ANIMATION_SETTINGS',settings:animationSettings});document.getElementById('animationSettingsStatus').textContent='✓ Configuração salva neste navegador.';previewAnimation()}
-    function resetAnimationSettings(){animationSettings={...DEFAULT_ANIMATION_SETTINGS};localStorage.removeItem('pascomtrol_animation_settings');renderAnimationChoices();document.getElementById('entryDuration').value=.35;document.getElementById('exitDuration').value=.60;sendCommand({type:'SET_ANIMATION_SETTINGS',settings:animationSettings});document.getElementById('animationSettingsStatus').textContent='Padrão Pascomtrol restaurado.';previewAnimation()}
-    function entryClass(id){return {'slide-left':'anim-entry-slide-left','slide-right':'anim-entry-slide-right','slide-up':'anim-entry-slide-up','fade':'anim-entry-fade','zoom':'anim-entry-zoom','reveal':'anim-entry-reveal'}[id]||'anim-entry-slide-left'}
-    function exitClass(id){return {'slide-left':'anim-exit-slide-left','slide-right':'anim-exit-slide-right','slide-down':'anim-exit-slide-down','fade':'anim-exit-fade','zoom':'anim-exit-zoom','reveal':'anim-exit-reveal'}[id]||'anim-exit-fade'}
-    function previewAnimation(){readAnimationForm();const p=document.getElementById('animationPreview');clearTimeout(window._pTimer);p.className='preview-lower-third';p.style.setProperty('--entry-duration',animationSettings.entryDuration+'s');p.style.setProperty('--exit-duration',animationSettings.exitDuration+'s');void p.offsetWidth;p.classList.add(entryClass(animationSettings.entry), 'visible');window._pTimer=setTimeout(()=>{p.classList.remove('visible',entryClass(animationSettings.entry));p.classList.add(exitClass(animationSettings.exit));setTimeout(()=>p.classList.remove(exitClass(animationSettings.exit)),animationSettings.exitDuration*1000+60)},Math.max(700,animationSettings.entryDuration*1000+1100))}
-    function previewEntryOnly(){readAnimationForm();const p=document.getElementById('animationPreview');clearTimeout(window._pTimer);p.className='preview-lower-third';p.style.setProperty('--entry-duration',animationSettings.entryDuration+'s');void p.offsetWidth;p.classList.add(entryClass(animationSettings.entry),'visible')}
-    function previewExitOnly(){readAnimationForm();const p=document.getElementById('animationPreview');clearTimeout(window._pTimer);p.className='preview-lower-third visible';p.style.setProperty('--exit-duration',animationSettings.exitDuration+'s');void p.offsetWidth;p.classList.add(exitClass(animationSettings.exit));setTimeout(()=>p.classList.remove('visible',exitClass(animationSettings.exit)),animationSettings.exitDuration*1000+60)}
-    window.addEventListener('keydown',e=>{if(e.key==='Escape')closeAnimationSettings()});
-
     async function sendCommand(message) {
       try {
         const r = await fetch('/api/command', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(message) });
@@ -954,8 +834,7 @@
         type: 'SHOW_LOWER_THIRD',
         title: title.trim(),
         subtitle: subtitle.trim(),
-        color: currentColor,
-        animation: animationSettings
+        color: currentColor
       });
 
       document.getElementById('airBadge').textContent =
@@ -1071,6 +950,67 @@
       alert('Texto salvo localmente no navegador.');
     }
 
+
+    // ===== LITURGIA DIÁRIA AUTOMÁTICA =====
+    // Atualiza somente as informações das quatro leituras já existentes
+    // no roteiro. Nenhum elemento visual da página é alterado.
+    async function loadDailyLiturgy() {
+      try {
+        const now = new Date();
+        const dia = String(now.getDate()).padStart(2, '0');
+        const mes = String(now.getMonth() + 1).padStart(2, '0');
+        const ano = String(now.getFullYear());
+
+        const url = `https://liturgia.up.railway.app/v2/?dia=${dia}&mes=${mes}&ano=${ano}`;
+        const response = await fetch(url, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`Liturgia HTTP ${response.status}`);
+
+        const data = await response.json();
+        const leituras = data?.leituras || {};
+
+        const primeira = Array.isArray(leituras.primeiraLeitura) ? (leituras.primeiraLeitura[0]?.referencia || '') : '';
+        const salmo = Array.isArray(leituras.salmo) ? (leituras.salmo[0]?.referencia || '') : '';
+        const segunda = Array.isArray(leituras.segundaLeitura) ? (leituras.segundaLeitura[0]?.referencia || '') : '';
+        const evangelho = Array.isArray(leituras.evangelho) ? (leituras.evangelho[0]?.referencia || '') : '';
+
+        const referencias = {
+          '1ª Leitura': primeira,
+          'Salmo Responsorial': salmo,
+          '2ª Leitura': segunda,
+          'Evangelho': evangelho
+        };
+
+        MOMENTS.forEach(moment => {
+          if (referencias[moment.title]) {
+            moment.subtitle = referencias[moment.title];
+          }
+        });
+
+        // Cache local para manter as últimas referências válidas disponíveis.
+        localStorage.setItem('pascomtrol_liturgy_date', `${ano}-${mes}-${dia}`);
+        localStorage.setItem('pascomtrol_liturgy_data', JSON.stringify(referencias));
+
+        updateAllMomentButtons();
+      } catch (error) {
+        console.warn('Não foi possível atualizar a liturgia automaticamente:', error);
+
+        // Se a internet/API estiver indisponível, usa a última consulta válida.
+        try {
+          const saved = JSON.parse(localStorage.getItem('pascomtrol_liturgy_data') || 'null');
+          if (saved) {
+            MOMENTS.forEach(moment => {
+              if (saved[moment.title]) {
+                moment.subtitle = saved[moment.title];
+              }
+            });
+            updateAllMomentButtons();
+          }
+        } catch (fallbackError) {
+          console.warn('Não foi possível carregar a liturgia salva.', fallbackError);
+        }
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const savedLabel = localStorage.getItem('psjb_reading_label');
       const savedText = localStorage.getItem('psjb_reading_text');
@@ -1083,7 +1023,9 @@
       }
       if (savedMode) document.getElementById('displayMode').value = savedMode;
       updateAllMomentButtons();
-      sendCommand({ type: 'SET_ANIMATION_SETTINGS', settings: animationSettings });
+
+      // Atualiza automaticamente as referências litúrgicas do dia.
+      loadDailyLiturgy();
     });
 
     document.addEventListener('keydown', (e) => {

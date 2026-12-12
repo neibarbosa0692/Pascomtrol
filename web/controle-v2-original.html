@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle — Paróquia São João Batista</title>
+  <style>
+    :root {
+      --bg: #111418;
+      --panel: #1a1f26;
+      --panel-2: #232a34;
+      --text: #f3f5f7;
+      --muted: #9aa5b4;
+      --accent: #2e7d32;
+      --border: #2f3846;
+      --danger: #c62828;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    header small {
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .tab-content.active {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: #e2e8f0;
+    }
+
+    .moment-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 8px;
+    }
+
+    .moment-btn {
+      padding: 11px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .moment-btn:hover {
+      background: #2d3746;
+    }
+
+    .moment-btn:active {
+      transform: scale(0.98);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 10px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .liturgy-colors {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .color-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .color-pill.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.25);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.danger {
+      background: var(--danger);
+      border: none;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .slide-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      background: var(--panel-2);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .slide-preview {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 8px;
+      background: #0b0e12;
+      border: 1px dashed var(--border);
+      min-height: 90px;
+      white-space: pre-line;
+      font-size: 15px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Paróquia São João Batista — Central de Controle (OBS)</h1>
+      <small>Servidor local • Abra esta página no celular/tablet e tela.html no OBS</small>
+    </div>
+    <div class="status-bar">
+      <span class="badge" id="liturgyBadge">Cor Litúrgica: Verde</span>
+      <span class="badge" id="connectionBadge">Servidor: verificando...</span>
+      <span class="badge" id="airBadge">No ar: Nenhum</span>
+      <button class="danger" onclick="hideAll()">Ocultar Tudo</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('lower', this)">Lower Thirds &amp; Momentos</button>
+    <button class="tab-btn" onclick="switchTab('readings', this)">Leituras, Orações &amp; Cantos</button>
+  </div>
+
+  <!-- ABA 1: LOWER THIRDS -->
+  <section id="tab-lower" class="tab-content active">
+    <div class="card">
+      <h2>Momentos da Celebração (1 clique)</h2>
+      <div class="moment-grid" id="momentsContainer"></div>
+      <p class="hint">Dica: clicar em um momento já envia e exibe a tarja na tela do OBS.</p>
+    </div>
+
+    <div class="card">
+      <h2>Texto Personalizado / Celebrante</h2>
+      <label for="ltTitle">Título principal (ex: Presidente da Celebração ou Homilia)</label>
+      <input id="ltTitle" type="text" placeholder="Ex: Presidente da Celebração" />
+
+      <label for="ltSubtitle">Subtítulo / Nome (ex: Pe. João Silva • Paróquia São João Batista)</label>
+      <input id="ltSubtitle" type="text" placeholder="Ex: Pe. João Silva" />
+
+      <label>Cor Litúrgica</label>
+      <div class="liturgy-colors">
+        <button type="button" class="color-pill selected" data-color="verde" style="background:#2e7d32" onclick="setLiturgyColor('verde', this)">Verde</button>
+        <button type="button" class="color-pill" data-color="branco" style="background:#c59b27; color:#111" onclick="setLiturgyColor('branco', this)">Branco / Dourado</button>
+        <button type="button" class="color-pill" data-color="roxo" style="background:#6a1b9a" onclick="setLiturgyColor('roxo', this)">Roxo</button>
+        <button type="button" class="color-pill" data-color="vermelho" style="background:#c62828" onclick="setLiturgyColor('vermelho', this)">Vermelho</button>
+      </div>
+
+      <label for="autoHideSec">Ocultar automaticamente após (segundos — 0 para manter na tela)</label>
+      <input id="autoHideSec" type="number" min="0" max="120" value="0" />
+
+      <div class="actions">
+        <button class="primary" onclick="showCustomLowerThird()">Mostrar na Tela</button>
+        <button class="secondary" onclick="hideLowerThird()">Ocultar Tarja</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 2: LEITURAS, ORAÇÕES E CANTOS -->
+  <section id="tab-readings" class="tab-content">
+    <div class="card">
+      <h2>Editor de Leitura, Oração ou Canto</h2>
+      <label for="readingLabel">Identificação (ex: 1ª Leitura • Is 60,1-6 ou Canto de Entrada)</label>
+      <input id="readingLabel" type="text" placeholder="Ex: Evangelho — Lc 1,57-66.80" />
+
+      <label for="displayMode">Formato de exibição no OBS</label>
+      <select id="displayMode">
+        <option value="card">Cartão de Leitura / Oração (bloco central/inferior)</option>
+        <option value="subtitle">Tarja de Legenda / Canto (parte inferior)</option>
+      </select>
+
+      <label for="readingText">Cole o texto completo (separe blocos/estrofes com linha em branco)</label>
+      <textarea id="readingText" placeholder="Cole aqui o texto da leitura, oração ou letra do canto..."></textarea>
+
+      <div class="actions">
+        <button class="primary" onclick="prepareSlides()">Preparar Blocos</button>
+        <button class="secondary" onclick="saveReadingPreset()">Salvar Texto</button>
+        <button class="danger" onclick="hideReading()">Ocultar Texto</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Passador de Blocos ao Vivo</h2>
+      <div class="slide-nav">
+        <button class="secondary" onclick="prevSlide()">← Anterior</button>
+        <strong id="slideCounter">Bloco 0 de 0</strong>
+        <button class="primary" onclick="nextSlide()">Próximo →</button>
+      </div>
+
+      <div class="slide-preview" id="slidePreview">Nenhum bloco preparado ainda.</div>
+
+      <div class="actions">
+        <button class="primary" onclick="sendCurrentSlide()">Enviar Bloco Atual ao OBS</button>
+        <button class="secondary" onclick="hideReading()">Tirar Texto do Ar</button>
+      </div>
+      <p class="hint">Atalhos no teclado (quando nesta aba): seta direita envia o próximo bloco e seta esquerda volta.</p>
+    </div>
+  </section>
+
+  <script>
+    async function sendCommand(message) {
+      try {
+        const r = await fetch('/api/command', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(message) });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        setConnection(true);
+      } catch (e) {
+        setConnection(false);
+        console.error(e);
+      }
+    }
+
+    function setConnection(ok) {
+      const el = document.getElementById('connectionBadge');
+      if (!el) return;
+      el.textContent = ok ? 'Servidor: conectado' : 'Servidor: desconectado';
+      el.style.borderColor = ok ? '#2e7d32' : '#c62828';
+    }
+
+    async function checkServer() {
+      try { const r = await fetch('/api/health', {cache:'no-store'}); setConnection(r.ok); }
+      catch(e) { setConnection(false); }
+    }
+    setInterval(checkServer, 5000);
+    checkServer();
+
+    const MOMENTS = [
+      { title: 'Canto de Entrada', subtitle: 'Paróquia São João Batista' },
+      { title: 'Ritos Iniciais', subtitle: 'Acolhida e Saudação' },
+      { title: 'Ato Penitencial', subtitle: 'Pedimos perdão a Deus' },
+      { title: 'Glória', subtitle: 'Hino de Louvor' },
+      { title: 'Oração da Coleta', subtitle: 'Ritos Iniciais' },
+      { title: 'Liturgia da Palavra', subtitle: 'Escutemos a Palavra de Deus' },
+      { title: '1ª Leitura', subtitle: 'Antigo Testamento' },
+      { title: 'Salmo Responsorial', subtitle: 'Meditação da Palavra' },
+      { title: '2ª Leitura', subtitle: 'Novo Testamento' },
+      { title: 'Aclamação ao Evangelho', subtitle: 'Preparação para o Evangelho' },
+      { title: 'Evangelho', subtitle: 'Boa Nova de Jesus Cristo' },
+      { title: 'Homilia', subtitle: 'Reflexão da Palavra' },
+      { title: 'Profissão de Fé', subtitle: 'Creio em Deus Pai' },
+      { title: 'Oração dos Fiéis', subtitle: 'Preces da Comunidade' },
+      { title: 'Apresentação das Oferendas', subtitle: 'Liturgia Eucarística' },
+      { title: 'Oração Eucarística', subtitle: 'Ação de Graças e Consagração' },
+      { title: 'Pai-Nosso', subtitle: 'Oração do Senhor' },
+      { title: 'Rito da Comunhão', subtitle: 'Cordeiro de Deus e Comunhão' },
+      { title: 'Oração Pós-Comunhão', subtitle: 'Ritos Finais' },
+      { title: 'Bênção Final', subtitle: 'Envio Missionário' },
+      { title: 'Canto Final', subtitle: 'Paróquia São João Batista' }
+    ];
+
+    let currentColor = 'verde';
+    let slides = [];
+    let currentSlideIndex = 0;
+    let autoHideTimer = null;
+
+    const momentsContainer = document.getElementById('momentsContainer');
+    MOMENTS.forEach(m => {
+      const btn = document.createElement('button');
+      btn.className = 'moment-btn';
+      btn.innerHTML = `${m.title}<br><small style="color:#9aa5b4;font-weight:400">${m.subtitle}</small>`;
+      btn.onclick = () => {
+        document.getElementById('ltTitle').value = m.title;
+        document.getElementById('ltSubtitle').value = m.subtitle;
+        sendLowerThird(m.title, m.subtitle);
+      };
+      momentsContainer.appendChild(btn);
+    });
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById('tab-' + tabName).classList.add('active');
+    }
+
+    function setLiturgyColor(color, el) {
+      currentColor = color;
+      document.querySelectorAll('.color-pill').forEach(p => p.classList.remove('selected'));
+      if (el) el.classList.add('selected');
+      const names = { verde: 'Verde', branco: 'Branco / Dourado', roxo: 'Roxo', vermelho: 'Vermelho' };
+      document.getElementById('liturgyBadge').textContent = 'Cor Litúrgica: ' + names[color];
+      sendCommand({ type: 'SET_COLOR', color: currentColor });
+    }
+
+    function sendLowerThird(title, subtitle) {
+      if (autoHideTimer) clearTimeout(autoHideTimer);
+      const sec = parseInt(document.getElementById('autoHideSec').value, 10) || 0;
+
+      sendCommand({
+        type: 'SHOW_LOWER_THIRD',
+        title: title.trim(),
+        subtitle: subtitle.trim(),
+        color: currentColor
+      });
+
+      document.getElementById('airBadge').textContent = 'No ar: ' + title.trim();
+
+      if (sec > 0) {
+        autoHideTimer = setTimeout(() => {
+          hideLowerThird();
+        }, sec * 1000);
+      }
+    }
+
+    function showCustomLowerThird() {
+      const title = document.getElementById('ltTitle').value.trim();
+      const subtitle = document.getElementById('ltSubtitle').value.trim();
+      if (!title && !subtitle) return;
+      sendLowerThird(title || 'Paróquia São João Batista', subtitle);
+    }
+
+    function hideLowerThird() {
+      if (autoHideTimer) clearTimeout(autoHideTimer);
+      sendCommand({ type: 'HIDE_LOWER_THIRD' });
+      document.getElementById('airBadge').textContent = 'No ar: Nenhum';
+    }
+
+    function prepareSlides() {
+      const raw = document.getElementById('readingText').value.trim();
+      if (!raw) {
+        slides = [];
+        currentSlideIndex = 0;
+        updateSlideUI();
+        return;
+      }
+      slides = raw.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+      currentSlideIndex = 0;
+      updateSlideUI();
+      sendCurrentSlide();
+    }
+
+    function updateSlideUI() {
+      const counter = document.getElementById('slideCounter');
+      const preview = document.getElementById('slidePreview');
+      if (!slides.length) {
+        counter.textContent = 'Bloco 0 de 0';
+        preview.textContent = 'Nenhum bloco preparado ainda.';
+        return;
+      }
+      counter.textContent = `Bloco ${currentSlideIndex + 1} de ${slides.length}`;
+      preview.textContent = slides[currentSlideIndex];
+    }
+
+    function sendCurrentSlide() {
+      if (!slides.length) return;
+      const label = document.getElementById('readingLabel').value.trim();
+      const mode = document.getElementById('displayMode').value;
+
+      sendCommand({
+        type: 'SHOW_READING',
+        label,
+        mode,
+        text: slides[currentSlideIndex],
+        page: `${currentSlideIndex + 1}/${slides.length}`,
+        color: currentColor
+      });
+      document.getElementById('airBadge').textContent = `No ar: ${label || 'Leitura'} (${currentSlideIndex + 1}/${slides.length})`;
+    }
+
+    function nextSlide() {
+      if (!slides.length) return;
+      if (currentSlideIndex < slides.length - 1) {
+        currentSlideIndex++;
+        updateSlideUI();
+        sendCurrentSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (!slides.length) return;
+      if (currentSlideIndex > 0) {
+        currentSlideIndex--;
+        updateSlideUI();
+        sendCurrentSlide();
+      }
+    }
+
+    function hideReading() {
+      sendCommand({ type: 'HIDE_READING' });
+      document.getElementById('airBadge').textContent = 'No ar: Nenhum';
+    }
+
+    function hideAll() {
+      hideLowerThird();
+      hideReading();
+    }
+
+    function saveReadingPreset() {
+      localStorage.setItem('psjb_reading_label', document.getElementById('readingLabel').value);
+      localStorage.setItem('psjb_reading_text', document.getElementById('readingText').value);
+      localStorage.setItem('psjb_display_mode', document.getElementById('displayMode').value);
+      alert('Texto salvo localmente no navegador.');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedLabel = localStorage.getItem('psjb_reading_label');
+      const savedText = localStorage.getItem('psjb_reading_text');
+      const savedMode = localStorage.getItem('psjb_display_mode');
+      if (savedLabel) document.getElementById('readingLabel').value = savedLabel;
+      if (savedText) {
+        document.getElementById('readingText').value = savedText;
+        slides = savedText.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+        updateSlideUI();
+      }
+      if (savedMode) document.getElementById('displayMode').value = savedMode;
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const activeTag = document.activeElement.tagName.toLowerCase();
+      if (activeTag === 'input' || activeTag === 'textarea') return;
+      if (document.getElementById('tab-readings').classList.contains('active')) {
+        if (e.key === 'ArrowRight') nextSlide();
+        if (e.key === 'ArrowLeft') prevSlide();
+      }
+    });
+  </script>
+</body>
+</html>

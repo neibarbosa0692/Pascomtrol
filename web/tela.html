@@ -30,77 +30,13 @@
       max-width: 1100px;
       opacity: 0;
       transform: translateY(28px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
       pointer-events: none;
     }
 
     .lower-third.visible {
       opacity: 1;
       transform: translateY(0);
-    }
-
-    /* ===== ANIMAÇÕES PERSONALIZÁVEIS ===== */
-    .lower-third.anim-entry-slide-left { animation: ltEntrySlideLeft var(--entry-duration, .35s) ease-out forwards; }
-    .lower-third.anim-entry-slide-right { animation: ltEntrySlideRight var(--entry-duration, .35s) ease-out forwards; }
-    .lower-third.anim-entry-slide-up { animation: ltEntrySlideUp var(--entry-duration, .35s) ease-out forwards; }
-    .lower-third.anim-entry-fade { animation: ltEntryFade var(--entry-duration, .35s) ease-out forwards; }
-    .lower-third.anim-entry-zoom { animation: ltEntryZoom var(--entry-duration, .35s) ease-out forwards; }
-    .lower-third.anim-entry-reveal { animation: ltEntryReveal var(--entry-duration, .35s) ease-out forwards; }
-
-    .lower-third.anim-exit-slide-left { animation: ltExitSlideLeft var(--exit-duration, .60s) ease-in forwards; }
-    .lower-third.anim-exit-slide-right { animation: ltExitSlideRight var(--exit-duration, .60s) ease-in forwards; }
-    .lower-third.anim-exit-slide-down { animation: ltExitSlideDown var(--exit-duration, .60s) ease-in forwards; }
-    .lower-third.anim-exit-fade { animation: ltExitFade var(--exit-duration, .60s) ease-in forwards; }
-    .lower-third.anim-exit-zoom { animation: ltExitZoom var(--exit-duration, .60s) ease-in forwards; }
-    .lower-third.anim-exit-reveal { animation: ltExitReveal var(--exit-duration, .60s) ease-in forwards; }
-
-    @keyframes ltEntrySlideLeft {
-      from { opacity: 0; transform: translateX(-120%); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-    @keyframes ltEntrySlideRight {
-      from { opacity: 0; transform: translateX(120%); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-    @keyframes ltEntrySlideUp {
-      from { opacity: 0; transform: translateY(80px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes ltEntryFade {
-      from { opacity: 0; transform: translateY(0); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes ltEntryZoom {
-      from { opacity: 0; transform: scale(.78); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    @keyframes ltEntryReveal {
-      from { opacity: 0; transform: translateX(-45px) scaleX(.82); }
-      to { opacity: 1; transform: translateX(0) scaleX(1); }
-    }
-
-    @keyframes ltExitSlideLeft {
-      from { opacity: 1; transform: translateX(0); }
-      to { opacity: 0; transform: translateX(-120%); }
-    }
-    @keyframes ltExitSlideRight {
-      from { opacity: 1; transform: translateX(0); }
-      to { opacity: 0; transform: translateX(120%); }
-    }
-    @keyframes ltExitSlideDown {
-      from { opacity: 1; transform: translateY(0); }
-      to { opacity: 0; transform: translateY(80px); }
-    }
-    @keyframes ltExitFade {
-      from { opacity: 1; transform: translateY(0); }
-      to { opacity: 0; transform: translateY(0); }
-    }
-    @keyframes ltExitZoom {
-      from { opacity: 1; transform: scale(1); }
-      to { opacity: 0; transform: scale(.78); }
-    }
-    @keyframes ltExitReveal {
-      from { opacity: 1; transform: translateX(0) scaleX(1); }
-      to { opacity: 0; transform: translateX(-45px) scaleX(.82); }
     }
 
     .lt-stripe {
@@ -213,9 +149,25 @@
       vermelho: '#c62828'
     };
 
-    // Comunicação oficial do Pascomtrol:
-    // controle.html -> POST /api/command -> PascomServer -> SSE /events -> tela.html
-    const events = new EventSource('/events');
+    let eventSource = null;
+
+    function connectToServer() {
+      if (eventSource) eventSource.close();
+      eventSource = new EventSource('/events');
+      eventSource.onopen = () => {
+        console.log('Pascom: conectado ao servidor.');
+      };
+      eventSource.onerror = () => {
+        console.warn('Pascom: conexão com o servidor perdida. Tentando novamente...');
+      };
+      eventSource.onmessage = (event) => {
+        try {
+          handleMessage(JSON.parse(event.data));
+        } catch (e) {
+          console.error('Pascom: mensagem inválida', e);
+        }
+      };
+    }
     const ltEl = document.getElementById('lowerThird');
     const rcEl = document.getElementById('readingCard');
 
@@ -224,146 +176,24 @@
       document.documentElement.style.setProperty('--bar-color', hex);
     }
 
-    const DEFAULT_ANIMATION_SETTINGS = {
-      entry: 'slide-left',
-      exit: 'fade',
-      entryDuration: 0.35,
-      exitDuration: 0.60
-    };
-
-    let currentAnimationSettings = loadAnimationSettings();
-
-    function clampDuration(value, fallback) {
-      const n = Number(value);
-      return Number.isFinite(n) ? Math.min(5, Math.max(0.1, n)) : fallback;
-    }
-
-    function loadAnimationSettings() {
-      try {
-        const saved = JSON.parse(localStorage.getItem('pascomtrol_animation_settings') || 'null');
-        if (!saved) return { ...DEFAULT_ANIMATION_SETTINGS };
-        return {
-          entry: saved.entry || DEFAULT_ANIMATION_SETTINGS.entry,
-          exit: saved.exit || DEFAULT_ANIMATION_SETTINGS.exit,
-          entryDuration: clampDuration(saved.entryDuration, DEFAULT_ANIMATION_SETTINGS.entryDuration),
-          exitDuration: clampDuration(saved.exitDuration, DEFAULT_ANIMATION_SETTINGS.exitDuration)
-        };
-      } catch (e) {
-        return { ...DEFAULT_ANIMATION_SETTINGS };
-      }
-    }
-
-    function applyAnimationSettings(settings) {
-      currentAnimationSettings = {
-        entry: settings.entry || DEFAULT_ANIMATION_SETTINGS.entry,
-        exit: settings.exit || DEFAULT_ANIMATION_SETTINGS.exit,
-        entryDuration: clampDuration(settings.entryDuration, DEFAULT_ANIMATION_SETTINGS.entryDuration),
-        exitDuration: clampDuration(settings.exitDuration, DEFAULT_ANIMATION_SETTINGS.exitDuration)
-      };
-      localStorage.setItem('pascomtrol_animation_settings', JSON.stringify(currentAnimationSettings));
-    }
-
-    function entryClass(id) {
-      return {
-        'slide-left': 'anim-entry-slide-left',
-        'slide-right': 'anim-entry-slide-right',
-        'slide-up': 'anim-entry-slide-up',
-        'fade': 'anim-entry-fade',
-        'zoom': 'anim-entry-zoom',
-        'reveal': 'anim-entry-reveal'
-      }[id] || 'anim-entry-slide-left';
-    }
-
-    function exitClass(id) {
-      return {
-        'slide-left': 'anim-exit-slide-left',
-        'slide-right': 'anim-exit-slide-right',
-        'slide-down': 'anim-exit-slide-down',
-        'fade': 'anim-exit-fade',
-        'zoom': 'anim-exit-zoom',
-        'reveal': 'anim-exit-reveal'
-      }[id] || 'anim-exit-fade';
-    }
-
-    function clearAnimationClasses() {
-      [
-        'anim-entry-slide-left',
-        'anim-entry-slide-right',
-        'anim-entry-slide-up',
-        'anim-entry-fade',
-        'anim-entry-zoom',
-        'anim-entry-reveal',
-        'anim-exit-slide-left',
-        'anim-exit-slide-right',
-        'anim-exit-slide-down',
-        'anim-exit-fade',
-        'anim-exit-zoom',
-        'anim-exit-reveal'
-      ].forEach(cls => ltEl.classList.remove(cls));
-    }
-
-    function startLowerThird() {
-      clearAnimationClasses();
-      ltEl.style.setProperty('--entry-duration', currentAnimationSettings.entryDuration + 's');
-      ltEl.style.setProperty('--exit-duration', currentAnimationSettings.exitDuration + 's');
-
-      ltEl.classList.remove('visible');
-      void ltEl.offsetWidth;
-
-      ltEl.classList.add(entryClass(currentAnimationSettings.entry));
-      ltEl.classList.add('visible');
-    }
-
-    function hideLowerThird() {
-      clearAnimationClasses();
-      ltEl.style.setProperty('--exit-duration', currentAnimationSettings.exitDuration + 's');
-      void ltEl.offsetWidth;
-
-      ltEl.classList.add(exitClass(currentAnimationSettings.exit));
-
-      setTimeout(() => {
-        ltEl.classList.remove('visible');
-        clearAnimationClasses();
-      }, currentAnimationSettings.exitDuration * 1000 + 30);
-    }
-
-    events.onmessage = (event) => {
-      let data;
-
-      try {
-        data = JSON.parse(event.data || '{}');
-      } catch (e) {
-        console.error('Evento SSE inválido:', event.data);
-        return;
-      }
-
+    function handleMessage(data) {
+      data = data || {};
       if (data.color) applyColor(data.color);
 
       if (data.type === 'SET_COLOR') {
         applyColor(data.color);
       }
 
-      if (data.type === 'SET_ANIMATION_SETTINGS') {
-        applyAnimationSettings(data.settings || {});
-      }
-
       if (data.type === 'SHOW_LOWER_THIRD') {
         document.getElementById('ltTitleOut').textContent = data.title || '';
-
         const subEl = document.getElementById('ltSubtitleOut');
         subEl.textContent = data.subtitle || '';
         subEl.style.display = data.subtitle ? 'block' : 'none';
-
-        // A configuração vem junto com o comando quando disponível.
-        if (data.animation) {
-          applyAnimationSettings(data.animation);
-        }
-
-        startLowerThird();
+        ltEl.classList.add('visible');
       }
 
       if (data.type === 'HIDE_LOWER_THIRD') {
-        hideLowerThird();
+        ltEl.classList.remove('visible');
       }
 
       if (data.type === 'SHOW_READING') {
@@ -372,21 +202,18 @@
         document.getElementById('readingTextOut').textContent = data.text || '';
 
         rcEl.classList.remove('mode-subtitle');
-
         if (data.mode === 'subtitle') {
           rcEl.classList.add('mode-subtitle');
         }
-
         rcEl.classList.add('visible');
       }
 
       if (data.type === 'HIDE_READING') {
         rcEl.classList.remove('visible');
       }
-    };
+    }
 
-    events.onerror = () => {
-      console.warn('Conexão SSE /events perdida. Aguardando reconexão automática...');
-    };  </script>
+    connectToServer();
+  </script>
 </body>
 </html>
