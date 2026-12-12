@@ -51,6 +51,8 @@ Execute `build.bat). O PyInstaller produzirá `release/PascomServer.exe`, junto 
 - `GET /tela.html`: tela OBS.
 - `GET /api/health`: disponibilidade e número de telas conectadas.
 - `GET /api/state`: estado visual atual em JSON.
+- `GET /api/moments`: progresso compartilhado dos momentos.
+- `POST /api/moments`: salva o momento ativo e a lista de momentos concluídos; o servidor grava em `config/moments_state.json` e transmite a atualização aos painéis conectados.
 - `POST /api/command`: recebe comandos JSON com campo `type`.
 - `GET /events`: fluxo SSE com eventos em tempo real e replay do estado atual na conexão.
 
