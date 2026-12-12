@@ -30,7 +30,7 @@ Não substitua o executável V2 em uso antes de testar esta versão em uma máqu
 - O servidor trata erros de configuração de porta e falhas ao ocupar a porta com mensagens mais claras.
 - O caminho dos arquivos web é validado para impedir acesso a arquivos fora da pasta `web`.
 
-**Limitação importante:** o estado fica somente na memória do processo. Se o servidor for encerrado ou o computador reiniciar, as tarjas ativas e o estado visual serão limpos. O progresso do roteiro de momentos ainda permanece no navegador que o controla; sincronização persistente do roteiro entre vários controles é uma etapa futura.
+**Persistência:** o progresso dos Momentos é salvo em `config/moments_state.json` e sincronizado entre os painéis conectados por SSE. O arquivo é gravado de forma atômica. Ao reiniciar o servidor, o momento ativo e os itens concluídos são recuperados; se havia um momento no ar, sua tarja é reapresentada ao OBS.
 
 ## Executar em modo de desenvolvimento
 
@@ -51,6 +51,8 @@ Execute `build.bat). O PyInstaller produzirá `release/PascomServer.exe`, junto 
 - `GET /tela.html`: tela OBS.
 - `GET /api/health`: disponibilidade e número de telas conectadas.
 - `GET /api/state`: estado visual atual em JSON.
+- `GET /api/moments`: progresso compartilhado dos momentos.
+- `POST /api/moments`: atualiza o momento ativo e a lista de momentos concluídos; persiste em `config/moments_state.json` e transmite a alteração aos painéis conectados.
 - `GET /api/moments`: progresso compartilhado dos momentos.
 - `POST /api/moments`: salva o momento ativo e a lista de momentos concluídos; o servidor grava em `config/moments_state.json` e transmite a atualização aos painéis conectados.
 - `POST /api/command`: recebe comandos JSON com campo `type`.
