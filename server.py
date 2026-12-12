@@ -18,12 +18,14 @@ import queue
 import socket
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 APP_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 CONFIG_FILE = APP_DIR / "config" / "config.json"
+MOMENTS_FILE = APP_DIR / "config" / "moments_state.json"
 WEB_DIR = APP_DIR / "web"
 DEFAULT_CONFIG = {
     "nome": "Paróquia São João Batista",
@@ -54,6 +56,7 @@ class EventHub:
         self._lower_third: dict | None = None
         self._reading: dict | None = None
         self._animation_settings: dict | None = None
+        self._moments_state: dict = {"active_index": -1, "completed_indices": [], "updated_at": 0}
 
     def _snapshot_locked(self) -> list[dict]:
         snapshot = []
@@ -65,6 +68,7 @@ class EventHub:
             snapshot.append(dict(self._lower_third))
         if self._reading:
             snapshot.append(dict(self._reading))
+        snapshot.append({"type": "MOMENTS_STATE", **self._moments_state})
         return snapshot
 
     def snapshot(self) -> dict:
@@ -75,6 +79,7 @@ class EventHub:
                 "reading": dict(self._reading) if self._reading else None,
                 "animation_settings": dict(self._animation_settings) if self._animation_settings else None,
                 "connected_screens": len(self._clients),
+                "moments": dict(self._moments_state),
             }
 
     def subscribe(self) -> queue.Queue[str]:
@@ -111,6 +116,12 @@ class EventHub:
                 self._reading = None
             elif kind == "SET_ANIMATION_SETTINGS":
                 self._animation_settings = dict(payload)
+            elif kind == "MOMENTS_STATE":
+                self._moments_state = {
+                    "active_index": int(payload.get("active_index", -1)),
+                    "completed_indices": sorted({int(i) for i in payload.get("completed_indices", []) if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < 100}),
+                    "updated_at": int(payload.get("updated_at", time.time())),
+                }
 
             clients = list(self._clients)
             for client in clients:
@@ -155,6 +166,30 @@ def load_config() -> dict:
     config["host"] = host if isinstance(host, str) and host else "0.0.0.0"
     return config
 
+
+def load_moments_state() -> dict:
+    default = {"active_index": -1, "completed_indices": [], "updated_at": 0}
+    try:
+        raw = json.loads(MOMENTS_FILE.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict): return default
+        active = raw.get("active_index", -1)
+        completed = raw.get("completed_indices", [])
+        if not isinstance(active, int) or isinstance(active, bool) or active < -1 or active >= 100: active = -1
+        if not isinstance(completed, list): completed = []
+        clean = sorted({i for i in completed if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < 100})
+        if active in clean: active = -1
+        return {"active_index": active, "completed_indices": clean, "updated_at": int(raw.get("updated_at", 0) or 0)}
+    except FileNotFoundError:
+        return default
+    except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
+        log.warning("Não foi possível carregar o roteiro salvo: %s", exc)
+        return default
+
+def save_moments_state(state: dict) -> None:
+    MOMENTS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    temp_file = MOMENTS_FILE.with_suffix(".tmp")
+    temp_file.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    temp_file.replace(MOMENTS_FILE)
 
 def lan_ipv4() -> str:
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -203,6 +238,8 @@ class PascomHandler(BaseHTTPRequestHandler):
             })
         if path == "/api/state":
             return self.send_json(200, HUB.snapshot())
+        if path == "/api/moments":
+            return self.send_json(200, HUB.snapshot()["moments"])
         if path == "/events":
             return self.stream_events()
         if path in ("", "/"):
@@ -256,7 +293,8 @@ class PascomHandler(BaseHTTPRequestHandler):
             HUB.unsubscribe(client)
 
     def do_POST(self) -> None:
-        if urlparse(self.path).path != "/api/command":
+        request_path = urlparse(self.path).path
+        if request_path not in ("/api/command", "/api/moments"):
             return self.send_json(404, {"ok": False, "error": "not_found"})
         try:
             length = int(self.headers.get("Content-Length", "0"))
@@ -271,9 +309,30 @@ class PascomHandler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length).decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError):
             return self.send_json(400, {"ok": False, "error": "invalid_json"})
-        if not isinstance(payload, dict) or not isinstance(payload.get("type"), str) or not payload["type"].strip():
-            return self.send_json(400, {"ok": False, "error": "invalid_command"})
+        if not isinstance(payload, dict):
+            return self.send_json(400, {"ok": False, "error": "invalid_payload"})
 
+        if request_path == "/api/moments":
+            active = payload.get("active_index", -1)
+            completed = payload.get("completed_indices", [])
+            if not isinstance(active, int) or isinstance(active, bool) or active < -1 or active >= 100:
+                return self.send_json(400, {"ok": False, "error": "invalid_active_index"})
+            if not isinstance(completed, list) or any(not isinstance(i, int) or isinstance(i, bool) or i < 0 or i >= 100 for i in completed):
+                return self.send_json(400, {"ok": False, "error": "invalid_completed_indices"})
+            clean_completed = sorted(set(completed))
+            if active in clean_completed:
+                return self.send_json(400, {"ok": False, "error": "active_moment_already_completed"})
+            state = {"active_index": active, "completed_indices": clean_completed, "updated_at": int(time.time())}
+            try:
+                save_moments_state(state)
+            except OSError as exc:
+                log.exception("Falha ao salvar roteiro dos momentos")
+                return self.send_json(500, {"ok": False, "error": "save_failed", "detail": str(exc)})
+            HUB.publish({"type": "MOMENTS_STATE", **state})
+            return self.send_json(200, {"ok": True, **state})
+
+        if not isinstance(payload.get("type"), str) or not payload["type"].strip():
+            return self.send_json(400, {"ok": False, "error": "invalid_command"})
         HUB.publish(payload)
         return self.send_json(200, {"ok": True})
 
@@ -285,6 +344,8 @@ class PascomHandler(BaseHTTPRequestHandler):
 
 def main() -> None:
     config = load_config()
+    saved_moments = load_moments_state()
+    HUB.publish({"type": "MOMENTS_STATE", **saved_moments})
     host, port = config["host"], config["porta"]
     if not WEB_DIR.is_dir():
         log.error("Pasta web não encontrada: %s", WEB_DIR)
