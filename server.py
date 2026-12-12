@@ -56,7 +56,7 @@ class EventHub:
         self._lower_third: dict | None = None
         self._reading: dict | None = None
         self._animation_settings: dict | None = None
-        self._moments_state: dict = {"active_index": -1, "completed_indices": [], "updated_at": 0}
+        self._moments_state: dict = {"active_index": -1, "completed_indices": [], "active_title": "", "active_subtitle": "", "updated_at": 0}
 
     def _snapshot_locked(self) -> list[dict]:
         snapshot = []
@@ -120,6 +120,8 @@ class EventHub:
                 self._moments_state = {
                     "active_index": int(payload.get("active_index", -1)),
                     "completed_indices": sorted({int(i) for i in payload.get("completed_indices", []) if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < 100}),
+                    "active_title": str(payload.get("active_title", ""))[:200],
+                    "active_subtitle": str(payload.get("active_subtitle", ""))[:300],
                     "updated_at": int(payload.get("updated_at", time.time())),
                 }
 
@@ -168,7 +170,7 @@ def load_config() -> dict:
 
 
 def load_moments_state() -> dict:
-    default = {"active_index": -1, "completed_indices": [], "updated_at": 0}
+    default = {"active_index": -1, "completed_indices": [], "active_title": "", "active_subtitle": "", "updated_at": 0}
     try:
         raw = json.loads(MOMENTS_FILE.read_text(encoding="utf-8"))
         if not isinstance(raw, dict): return default
@@ -178,7 +180,7 @@ def load_moments_state() -> dict:
         if not isinstance(completed, list): completed = []
         clean = sorted({i for i in completed if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < 100})
         if active in clean: active = -1
-        return {"active_index": active, "completed_indices": clean, "updated_at": int(raw.get("updated_at", 0) or 0)}
+        return {"active_index": active, "completed_indices": clean, "active_title": str(raw.get("active_title", ""))[:200], "active_subtitle": str(raw.get("active_subtitle", ""))[:300], "updated_at": int(raw.get("updated_at", 0) or 0)}
     except FileNotFoundError:
         return default
     except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
@@ -322,7 +324,7 @@ class PascomHandler(BaseHTTPRequestHandler):
             clean_completed = sorted(set(completed))
             if active in clean_completed:
                 return self.send_json(400, {"ok": False, "error": "active_moment_already_completed"})
-            state = {"active_index": active, "completed_indices": clean_completed, "updated_at": int(time.time())}
+            title = payload.get("active_title", "")\n            subtitle = payload.get("active_subtitle", "")\n            if not isinstance(title, str) or not isinstance(subtitle, str):\n                return self.send_json(400, {"ok": False, "error": "invalid_active_text"})\n            state = {"active_index": active, "completed_indices": clean_completed, "active_title": title[:200], "active_subtitle": subtitle[:300], "updated_at": int(time.time())}
             try:
                 save_moments_state(state)
             except OSError as exc:
@@ -346,6 +348,8 @@ def main() -> None:
     config = load_config()
     saved_moments = load_moments_state()
     HUB.publish({"type": "MOMENTS_STATE", **saved_moments})
+    if saved_moments["active_index"] >= 0 and saved_moments.get("active_title"):
+        HUB.publish({"type": "SHOW_LOWER_THIRD", "title": saved_moments["active_title"], "subtitle": saved_moments.get("active_subtitle", "")})
     host, port = config["host"], config["porta"]
     if not WEB_DIR.is_dir():
         log.error("Pasta web não encontrada: %s", WEB_DIR)
