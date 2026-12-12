@@ -28,6 +28,7 @@ Não substitua o executável V2 em uso antes de testar esta versão em uma máqu
 - Foi criado o endpoint `GET /api/state` para consultar o estado atual.
 - O endpoint de saúde `GET /api/health` informa também quantas telas estão conectadas.
 - O servidor trata erros de configuração de porta e falhas ao ocupar a porta com mensagens mais claras.
+- O servidor anuncia o endereço fixo `pascomtrol.local` por mDNS, mantendo o IP local como alternativa. O nome pode ser alterado em `config/config.json` no campo `nome_local`.
 - O caminho dos arquivos web é validado para impedir acesso a arquivos fora da pasta `web`.
 
 **Persistência:** o progresso dos Momentos é salvo em `config/moments_state.json` e sincronizado entre os painéis conectados por SSE. O arquivo é gravado de forma atômica. Ao reiniciar o servidor, o momento ativo e os itens concluídos são recuperados; se havia um momento no ar, sua tarja é reapresentada ao OBS.
@@ -39,7 +40,7 @@ Não substitua o executável V2 em uso antes de testar esta versão em uma máqu
 3. Execute `executar.bat`.
 4. No computador do OBS, abra `http://localhost:8787`.
 5. No OBS, adicione uma Fonte de Navegador com `http://localhost:8787/tela.html`.
-6. Em outro dispositivo da mesma rede, abra o endereço IP local mostrado no terminal, por exemplo `http://192.168.x.x:8787`.
+6. Em outro dispositivo da mesma rede, tente primeiro `http://pascomtrol.local:8787`. Se o dispositivo não resolver nomes mDNS, use o endereço IP local mostrado no terminal, por exemplo `http://192.168.x.x:8787`.
 
 ## Gerar o executável
 
@@ -72,13 +73,14 @@ Comandos conhecidos: `SHOW_LOWER_THIRD`, `HIDE_LOWER_THIRD`, `SHOW_READING`, `HI
 8. Teste também em celular/tablet na mesma rede.
 9. Só depois gere o EXE e repita os testes com o pacote compilado.
 
-## Segurança
+## Acesso simples e rede local
 
-O servidor foi pensado para uma rede local privada confiável. Não implementa autenticação, TLS ou permissões por usuário. Não encaminhe a porta 8787 para a internet e não utilize redes Wi-Fi públicas ou compartilhadas para operar o painel. O firewall deve liberar a porta somente no perfil de rede privada.
+O painel permanece sem senha e sem etapas extras de autenticação, conforme a proposta de facilitar o acesso. O servidor anuncia `pascomtrol.local` usando mDNS (zeroconf), na mesma rede local. Em redes que bloqueiam multicast ou em dispositivos sem suporte a mDNS, o nome pode não funcionar; nesse caso, use o IP exibido no terminal. O nome fixo não depende de o IP permanecer igual: o servidor anuncia o endereço atual sempre que inicia.
+
+O servidor foi pensado para uma rede local privada confiável e não implementa TLS ou permissões por usuário. Não encaminhe a porta 8787 para a internet e evite redes Wi-Fi públicas ou compartilhadas. O firewall deve liberar a porta somente no perfil de rede privada.
 
 ## Próximas etapas recomendadas
 
 - Persistir o roteiro dos momentos no servidor para sincronizar vários controles.
-- Implementar descoberta automática do servidor na rede.
-- Adicionar autenticação simples para impedir comandos de dispositivos não autorizados.
+- Validar o acesso por `pascomtrol.local` em Windows, Android e iPhone/iPad, além do acesso alternativo por IP.
 - Consolidar as versões com animações após validar a reconexão e o replay do estado.
