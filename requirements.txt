@@ -1,3 +1,4 @@
-# O servidor utiliza somente a biblioteca padrão do Python.
+# O servidor usa a biblioteca padrão e zeroconf para anunciar pascomtrol.local.
+zeroconf>=0.132,<1.0
 # PyInstaller é necessário apenas para gerar o executável Windows:
 pyinstaller>=6.0,<7.0
