@@ -279,14 +279,20 @@ class PascomHandler(BaseHTTPRequestHandler):
         self.send_header("X-Accel-Buffering", "no")
         self.end_headers()
         try:
-            self.wfile.write(b": Pascomtrol SSE conectado\n\n")
+            self.wfile.write(b": Pascomtrol SSE conectado
+
+")
             self.wfile.flush()
             while True:
                 try:
                     message = client.get(timeout=15)
-                    packet = ("data: " + message + "\n\n").encode("utf-8")
+                    packet = ("data: " + message + "
+
+").encode("utf-8")
                 except queue.Empty:
-                    packet = b": keep-alive\n\n"
+                    packet = b": keep-alive
+
+"
                 self.wfile.write(packet)
                 self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
@@ -324,7 +330,11 @@ class PascomHandler(BaseHTTPRequestHandler):
             clean_completed = sorted(set(completed))
             if active in clean_completed:
                 return self.send_json(400, {"ok": False, "error": "active_moment_already_completed"})
-            title = payload.get("active_title", "")\n            subtitle = payload.get("active_subtitle", "")\n            if not isinstance(title, str) or not isinstance(subtitle, str):\n                return self.send_json(400, {"ok": False, "error": "invalid_active_text"})\n            state = {"active_index": active, "completed_indices": clean_completed, "active_title": title[:200], "active_subtitle": subtitle[:300], "updated_at": int(time.time())}
+            title = payload.get("active_title", "")
+            subtitle = payload.get("active_subtitle", "")
+            if not isinstance(title, str) or not isinstance(subtitle, str):
+                return self.send_json(400, {"ok": False, "error": "invalid_active_text"})
+            state = {"active_index": active, "completed_indices": clean_completed, "active_title": title[:200], "active_subtitle": subtitle[:300], "updated_at": int(time.time())}
             try:
                 save_moments_state(state)
             except OSError as exc:
@@ -375,7 +385,8 @@ def main() -> None:
     try:
         httpd.serve_forever(poll_interval=0.5)
     except KeyboardInterrupt:
-        print("\nEncerrando Pascomtrol...")
+        print("
+Encerrando Pascomtrol...")
     finally:
         httpd.server_close()
 
