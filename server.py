@@ -37,6 +37,7 @@ DEFAULT_CONFIG = {
 }
 MAX_COMMAND_BYTES = 64 * 1024
 MAX_SSE_QUEUE = 100
+MOMENTS_STATE_LOCK = threading.RLock()
 
 logging.basicConfig(
     level=logging.INFO,
@@ -330,11 +331,12 @@ class PascomHandler(BaseHTTPRequestHandler):
                 return self.send_json(400, {"ok": False, "error": "invalid_active_text"})
             state = {"active_index": active, "completed_indices": clean_completed, "active_title": title[:200], "active_subtitle": subtitle[:300], "updated_at": int(time.time())}
             try:
-                save_moments_state(state)
+                with MOMENTS_STATE_LOCK:
+                    save_moments_state(state)
+                    HUB.publish({"type": "MOMENTS_STATE", **state})
             except OSError as exc:
                 log.exception("Falha ao salvar roteiro dos momentos")
                 return self.send_json(500, {"ok": False, "error": "save_failed", "detail": str(exc)})
-            HUB.publish({"type": "MOMENTS_STATE", **state})
             return self.send_json(200, {"ok": True, **state})
 
         if not isinstance(payload.get("type"), str) or not payload["type"].strip():
