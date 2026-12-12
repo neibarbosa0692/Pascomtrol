@@ -413,7 +413,7 @@ def main() -> None:
     print("=" * 58)
     print(f" Computador: http://localhost:{port}")
     print(f" Rede local: http://{ip}:{port}")
-    print(f" Nome fixo:  http://{config["nome_local"]}.local:{port}" if mdns else " Nome fixo:  mDNS indisponível")
+    print(" Nome fixo:  http://" + config["nome_local"] + ".local:" + str(port) if mdns else " Nome fixo:  mDNS indisponível")
     print(f" Tela OBS:   http://localhost:{port}/tela.html")
     print(" API estado: /api/state")
     print(" Para encerrar: Ctrl+C")
