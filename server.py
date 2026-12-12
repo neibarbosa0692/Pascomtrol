@@ -15,6 +15,7 @@ import json
 import logging
 import mimetypes
 import queue
+import re
 import socket
 import sys
 import threading
@@ -33,7 +34,7 @@ DEFAULT_CONFIG = {
     "logo": "",
     "host": "0.0.0.0",
     "porta": 8787,
-    "nome_local": "pascom",
+    "nome_local": "pascomtrol",
 }
 MAX_COMMAND_BYTES = 64 * 1024
 MAX_SSE_QUEUE = 100
@@ -167,6 +168,11 @@ def load_config() -> dict:
         config["porta"] = 8787
     host = config.get("host", "0.0.0.0")
     config["host"] = host if isinstance(host, str) and host else "0.0.0.0"
+    local_name = str(config.get("nome_local", "pascomtrol")).strip().lower().removesuffix(".local")
+    if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", local_name):
+        log.warning("Nome local inválido; usando pascomtrol.local")
+        local_name = "pascomtrol"
+    config["nome_local"] = local_name
     return config
 
 
@@ -206,6 +212,38 @@ def lan_ipv4() -> str:
             return "127.0.0.1"
     finally:
         sock.close()
+
+
+def start_mdns(name: str, ip: str, port: int):
+    """Announce the server hostname and HTTP service on the local network."""
+    try:
+        from zeroconf import IPVersion, ServiceInfo, Zeroconf
+    except ImportError:
+        log.warning("mDNS indisponível: instale as dependências de requirements.txt.")
+        return None
+
+    hostname = name + ".local."
+    service_type = "_http._tcp.local."
+    service_name = "Pascomtrol HTTP (" + name + ")." + service_type
+    zeroconf = None
+    try:
+        info = ServiceInfo(
+            service_type,
+            service_name,
+            addresses=[socket.inet_aton(ip)],
+            port=port,
+            properties={"path": "/", "app": "Pascomtrol"},
+            server=hostname,
+        )
+        zeroconf = Zeroconf(ip_version=IPVersion.V4Only)
+        zeroconf.register_service(info)
+        log.info("Endereço na rede: http://%s:%s", hostname.rstrip("."), port)
+        return zeroconf, info
+    except Exception as exc:
+        log.warning("Não foi possível anunciar o endereço mDNS %s: %s", hostname, exc)
+        if zeroconf is not None:
+            zeroconf.close()
+        return None
 
 
 class PascomHandler(BaseHTTPRequestHandler):
@@ -369,11 +407,13 @@ def main() -> None:
 
     httpd.daemon_threads = True
     ip = lan_ipv4()
+    mdns = start_mdns(config["nome_local"], ip, port)
     print("=" * 58)
     print(" PASCOMTROL — SERVIDOR LOCAL")
     print("=" * 58)
     print(f" Computador: http://localhost:{port}")
     print(f" Rede local: http://{ip}:{port}")
+    print(f" Nome fixo:  http://{config["nome_local"]}.local:{port}" if mdns else " Nome fixo:  mDNS indisponível")
     print(f" Tela OBS:   http://localhost:{port}/tela.html")
     print(" API estado: /api/state")
     print(" Para encerrar: Ctrl+C")
@@ -384,6 +424,12 @@ def main() -> None:
         print("\nEncerrando Pascomtrol...")
     finally:
         httpd.server_close()
+        if mdns:
+            try:
+                mdns[0].unregister_service(mdns[1])
+                mdns[0].close()
+            except Exception as exc:
+                log.warning("Falha ao encerrar anúncio mDNS: %s", exc)
 
 
 if __name__ == "__main__":
