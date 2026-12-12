@@ -1,0 +1,3 @@
+# O servidor utiliza somente a biblioteca padrão do Python.
+# PyInstaller é necessário apenas para gerar o executável Windows:
+pyinstaller>=6.0,<7.0
