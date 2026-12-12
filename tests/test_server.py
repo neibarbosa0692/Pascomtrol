@@ -38,6 +38,23 @@ class EventHubTests(unittest.TestCase):
         self.assertEqual(events, [{"type": "SET_COLOR", "color": "verde"}])
         self.hub.unsubscribe(client)
 
+    def test_moments_progress_is_replayed_to_new_control_devices(self):
+        state = {
+            "type": "MOMENTS_STATE",
+            "active_index": 4,
+            "completed_indices": [0, 1, 2],
+            "active_title": "Oração da Coleta",
+            "active_subtitle": "Ritos Iniciais",
+            "updated_at": 123456,
+        }
+        self.hub.publish(state)
+        client = self.hub.subscribe()
+        events = [self.read_event(client), self.read_event(client)]
+        self.assertEqual(events[0]["type"], "SET_COLOR")
+        self.assertEqual(events[1], state)
+        self.assertEqual(self.hub.snapshot()["moments"]["active_index"], 4)
+        self.hub.unsubscribe(client)
+
     def test_reading_and_animation_settings_are_replayed(self):
         reading = {
             "type": "SHOW_READING",
