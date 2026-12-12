@@ -620,9 +620,12 @@
 
     function persistMomentsState() {
       if (applyingRemoteMoments) return;
+      const activeMoment = activeMomentIndex >= 0 ? MOMENTS[activeMomentIndex] : null;
       const payload = {
         active_index: activeMomentIndex,
-        completed_indices: Array.from(completedMoments).sort((a, b) => a - b)
+        completed_indices: Array.from(completedMoments).sort((a, b) => a - b),
+        active_title: activeMoment ? activeMoment.title : '',
+        active_subtitle: activeMoment ? activeMoment.subtitle : ''
       };
       momentsSaveQueue = momentsSaveQueue.then(async () => {
         const response = await fetch('/api/moments', {
