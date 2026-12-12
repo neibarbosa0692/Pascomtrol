@@ -279,20 +279,14 @@ class PascomHandler(BaseHTTPRequestHandler):
         self.send_header("X-Accel-Buffering", "no")
         self.end_headers()
         try:
-            self.wfile.write(b": Pascomtrol SSE conectado
-
-")
+            self.wfile.write(b": Pascomtrol SSE conectado\n\n")
             self.wfile.flush()
             while True:
                 try:
                     message = client.get(timeout=15)
-                    packet = ("data: " + message + "
-
-").encode("utf-8")
+                    packet = ("data: " + message + "\n\n").encode("utf-8")
                 except queue.Empty:
-                    packet = b": keep-alive
-
-"
+                    packet = b": keep-alive\n\n"
                 self.wfile.write(packet)
                 self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
@@ -385,8 +379,7 @@ def main() -> None:
     try:
         httpd.serve_forever(poll_interval=0.5)
     except KeyboardInterrupt:
-        print("
-Encerrando Pascomtrol...")
+        print("\nEncerrando Pascomtrol...")
     finally:
         httpd.server_close()
 
